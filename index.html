@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>regexpeek — a regex tester that explains your pattern in plain English</title>
+<meta name="description" content="Test regular expressions with live match highlighting, capture-group breakdown, replace preview, and a plain-English explanation of every piece of your pattern as you type. Free, no sign-up, runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317130e'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%23f5b942' text-anchor='middle'%3E.*%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">.*</span> regexpeek</a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#tool">Tester</a>
+    <a href="#library-section">Pattern library</a>
+    <a href="#cheatsheet">Cheat sheet</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="topbar-cta" href="https://github.com/codewithkrrish/regexpeek">GitHub</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">A regex tester that talks back</p>
+    <h1>Type a pattern.<br>Read what it <em>actually</em> does.</h1>
+    <p class="hero-sub">Most testers only show you matches. regexpeek also explains every piece of your
+      pattern in plain English while you type — so the pattern you ship is the pattern you meant.</p>
+    <div class="hero-points">
+      <span>Live highlighting</span><span>Capture groups</span><span>Replace preview</span>
+      <span>12 starter patterns</span><span>JS + Python snippets</span><span>Nothing leaves your tab</span>
+    </div>
+  </section>
+
+  <section id="tool" class="tool" aria-label="Regex tester">
+    <div class="pattern-bar">
+      <span class="pattern-slash" aria-hidden="true">/</span>
+      <input id="pattern" type="text" spellcheck="false" autocomplete="off"
+             placeholder="your pattern, e.g. \b\w+@\w+\.\w+\b" aria-label="Regular expression pattern">
+      <span class="pattern-slash" aria-hidden="true">/</span>
+      <div class="flags" role="group" aria-label="Flags">
+        <button type="button" data-flag="g" title="global — find every match, not just the first">g</button>
+        <button type="button" data-flag="i" title="ignore case">i</button>
+        <button type="button" data-flag="m" title="multiline — ^ and $ match at line starts/ends">m</button>
+        <button type="button" data-flag="s" title="dotAll — . also matches newlines">s</button>
+        <button type="button" data-flag="u" title="unicode — enables \p{...} classes">u</button>
+      </div>
+      <button type="button" id="clear-btn" class="ghost-btn">Clear</button>
+    </div>
+    <p class="pattern-meta">Current pattern: <code id="pattern-preview">/…/</code>
+      <span class="meta-dot">·</span> <span id="match-count">No pattern yet</span>
+      <button type="button" class="mini-btn" data-copy="share-link">Copy share link</button>
+    </p>
+
+    <div class="tool-grid">
+      <div class="panel panel-sample">
+        <label class="panel-title" for="sample">Sample text</label>
+        <textarea id="sample" rows="7" spellcheck="false"
+          placeholder="Paste the text your pattern has to survive…"></textarea>
+        <p class="panel-title sub">Highlighted matches</p>
+        <pre id="highlight" class="highlight" aria-live="polite"></pre>
+      </div>
+
+      <div class="panel panel-explain">
+        <p class="panel-title">What your pattern means</p>
+        <div id="explanation" class="explanation"></div>
+      </div>
+    </div>
+
+    <div class="tool-grid">
+      <div class="panel">
+        <p class="panel-title">Matches &amp; capture groups</p>
+        <div id="match-list" class="match-list"></div>
+      </div>
+      <div class="panel">
+        <label class="panel-title" for="replace">Replace with</label>
+        <input id="replace" type="text" spellcheck="false" autocomplete="off"
+               placeholder="e.g. $3/$2/$1 — leave empty to delete matches">
+        <pre id="replace-output" class="replace-output"></pre>
+        <p id="replace-meta" class="panel-note"></p>
+      </div>
+    </div>
+
+    <div class="tool-grid snippets">
+      <div class="panel snippet-panel">
+        <div class="snippet-head">
+          <p class="panel-title">JavaScript</p>
+          <button type="button" class="mini-btn" data-copy="snippet-js">Copy</button>
+        </div>
+        <pre id="snippet-js" class="snippet"></pre>
+      </div>
+      <div class="panel snippet-panel">
+        <div class="snippet-head">
+          <p class="panel-title">Python</p>
+          <button type="button" class="mini-btn" data-copy="snippet-py">Copy</button>
+        </div>
+        <pre id="snippet-py" class="snippet"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="library-section" class="section">
+    <h2>Start from a pattern that already works</h2>
+    <p class="section-sub">Twelve patterns people reach for again and again. Each loads with sample text
+      that includes near-misses, so you can see where it stops matching — then tweak it into yours.</p>
+    <div id="library" class="library"></div>
+  </section>
+
+  <section id="cheatsheet" class="section">
+    <h2>The short cheat sheet</h2>
+    <p class="section-sub">The pieces that cover most real patterns. Anything fancier, the explainer above will walk you through.</p>
+    <div class="cheat-grid">
+      <div class="cheat-card"><h3>Characters</h3>
+        <dl>
+          <div><dt>.</dt><dd>any character except newline</dd></div>
+          <div><dt>\d \w \s</dt><dd>digit · word char · whitespace</dd></div>
+          <div><dt>\D \W \S</dt><dd>the negations of the above</dd></div>
+          <div><dt>[abc] [a-z]</dt><dd>one character from the set / range</dd></div>
+          <div><dt>[^abc]</dt><dd>one character NOT in the set</dd></div>
+        </dl></div>
+      <div class="cheat-card"><h3>How many</h3>
+        <dl>
+          <div><dt>*</dt><dd>zero or more</dd></div>
+          <div><dt>+</dt><dd>one or more</dd></div>
+          <div><dt>?</dt><dd>zero or one (optional)</dd></div>
+          <div><dt>{2,5}</dt><dd>between 2 and 5</dd></div>
+          <div><dt>*? +?</dt><dd>lazy — as few as possible</dd></div>
+        </dl></div>
+      <div class="cheat-card"><h3>Position</h3>
+        <dl>
+          <div><dt>^</dt><dd>start of string / line (m flag)</dd></div>
+          <div><dt>$</dt><dd>end of string / line (m flag)</dd></div>
+          <div><dt>\b</dt><dd>word boundary</dd></div>
+          <div><dt>(?=…)</dt><dd>lookahead — must follow, not matched</dd></div>
+          <div><dt>(?!…)</dt><dd>negative lookahead</dd></div>
+        </dl></div>
+      <div class="cheat-card"><h3>Groups</h3>
+        <dl>
+          <div><dt>(…)</dt><dd>capture group — saved as $1, $2…</dd></div>
+          <div><dt>(?:…)</dt><dd>group without capturing</dd></div>
+          <div><dt>(?&lt;name&gt;…)</dt><dd>named capture group</dd></div>
+          <div><dt>a|b</dt><dd>a or b</dd></div>
+          <div><dt>\1</dt><dd>same text group 1 captured</dd></div>
+        </dl></div>
+    </div>
+  </section>
+
+  <section id="faq" class="section faq">
+    <h2>Questions, answered straight</h2>
+    <details>
+      <summary>Is my text sent anywhere?</summary>
+      <p>No. Everything runs in this tab — matching, explaining, replacing. The share link keeps your
+        pattern and sample in the URL itself, so even that never touches a server.</p>
+    </details>
+    <details>
+      <summary>Which regex flavour is this?</summary>
+      <p>JavaScript's, because that's what your browser runs. Most everyday patterns behave the same in
+        Python, Java and friends; the Python snippet maps the common flags for you. Lookbehind works in
+        modern browsers but not in older Safari — if a pattern errors there, that's usually why.</p>
+    </details>
+    <details>
+      <summary>The explainer disagrees with what matched. Who's right?</summary>
+      <p>The matches. The explainer is a friendly scanner, not a full parser — it describes each piece
+        locally and can miss how pieces interact (greedy backtracking, alternation order). Trust the
+        highlights, use the explanation to spot the piece you typed differently from what you meant.</p>
+    </details>
+    <details>
+      <summary>My pattern froze the tab. What happened?</summary>
+      <p>Almost certainly catastrophic backtracking — nested quantifiers like <code>(a+)+$</code> on a
+        near-miss string. No tester can interrupt a single regex run; close the tab, simplify the nested
+        quantifiers, and test against shorter samples first.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><span class="brand-mark">.*</span> regexpeek — built by
+    <a href="https://github.com/codewithkrrish">Krrish</a> ·
+    <a href="https://www.instagram.com/krrishx.ai">Instagram @krrishx.ai</a> ·
+    <a href="https://github.com/codewithkrrish/regexpeek">Source on GitHub</a></p>
+  <p class="footer-note">Free and open source (MIT). No accounts, no tracking, no build step.</p>
+</footer>
+
+<script src="js/explain.js"></script>
+<script src="js/library.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

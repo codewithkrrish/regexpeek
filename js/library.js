@@ -1,0 +1,120 @@
+"use strict";
+/*
+ * library.js — starter patterns people actually reach for.
+ * Each one ships with sample text that shows both hits and near-misses,
+ * because a pattern you can't see failing is a pattern you don't trust yet.
+ */
+
+const PATTERN_LIBRARY = [
+  {
+    id: "email",
+    name: "Email address",
+    note: "Good enough for form checks. Full RFC 5322 validation is a trap — send a confirmation mail instead.",
+    pattern: "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
+    flags: "gi",
+    sample: "Reach me at krrish.dev+work@gmail.com or support@synmusic.run.place.\nNot an email: hello@, @nowhere, plain text.",
+    replace: "",
+  },
+  {
+    id: "url",
+    name: "URL",
+    note: "http/https links with an optional path. Trailing punctuation in sentences can sneak in — check the highlights.",
+    pattern: "https?:\\/\\/[^\\s/$.?#].[^\\s]*",
+    flags: "gi",
+    sample: "Docs live at https://github.com/codewithkrrish and the demo at https://easeviz.vercel.app/try?x=1.\nOld ftp://files.example.com links won't match.",
+    replace: "",
+  },
+  {
+    id: "phone-in",
+    name: "Indian mobile number",
+    note: "Optional +91, then 10 digits starting 6–9. Spaces inside the number are not handled.",
+    pattern: "(?:\\+91[\\s-]?)?[6-9]\\d{9}",
+    flags: "g",
+    sample: "Call +91 9876543210 or 8765432109.\nLandline 011-4155-1234 and short code 12345 should not match.",
+    replace: "",
+  },
+  {
+    id: "hex-colour",
+    name: "Hex colour",
+    note: "#RGB, #RRGGBB and #RRGGBBAA. The word boundary stops it eating half of a longer hex string.",
+    pattern: "#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b",
+    flags: "g",
+    sample: "Brand: #E63946 on #0A0A0B, accent #f4a261, overlay #00000080.\nNot colours: #12345, #GGGGGG, issue #42.",
+    replace: "",
+  },
+  {
+    id: "date-iso",
+    name: "ISO date (YYYY-MM-DD)",
+    note: "Shape only — 2026-13-40 matches the shape. Validate the real date in code after matching.",
+    pattern: "\\b(\\d{4})-(\\d{2})-(\\d{2})\\b",
+    flags: "g",
+    sample: "Shipped 2026-12-12, review due 2027-01-05.\nWritten the other way: 12-12-2026. Slashes: 2026/12/12.",
+    replace: "$3/$2/$1",
+  },
+  {
+    id: "time-24h",
+    name: "24-hour time",
+    note: "Hours 00–23, minutes 00–59. Seconds are left out on purpose.",
+    pattern: "\\b(?:[01]\\d|2[0-3]):[0-5]\\d\\b",
+    flags: "g",
+    sample: "Standup 09:30, deploy window 23:45, standup moved from 25:70 (not a time).\nSingle digit 9:30 won't match — pad it first.",
+    replace: "",
+  },
+  {
+    id: "ipv4",
+    name: "IPv4 address",
+    note: "Four groups of 1–3 digits. 999.999.999.999 still matches the shape; range-check in code if it matters.",
+    pattern: "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b",
+    flags: "g",
+    sample: "Server at 195.123.189.233, gateway 192.168.1.1.\nVersion 1.2.3 is too short, and 1.2.3.4.5 has one group too many.",
+    replace: "",
+  },
+  {
+    id: "slug",
+    name: "URL slug",
+    note: "Lowercase words joined by single hyphens — the shape most blog/CMS slugs follow.",
+    pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+    flags: "gm",
+    sample: "my-first-post\nregexpeek-v2\nNot A Slug\n-double-hyphen--\ntrailing-",
+    replace: "",
+  },
+  {
+    id: "hashtag",
+    name: "Hashtag",
+    note: "A # followed by word characters, not starting with a digit.",
+    pattern: "#[A-Za-z_]\\w*",
+    flags: "g",
+    sample: "Shipping #buildinpublic and #100DaysOfCode today.\nRoom #42 and a lone # don't count.",
+    replace: "",
+  },
+  {
+    id: "password-strong",
+    name: "Strong password check",
+    note: "8+ chars with a lowercase, uppercase, digit and symbol — four lookaheads doing the work.",
+    pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,}$",
+    flags: "gm",
+    sample: "Str0ng!pass\nweakpass\nNoDigitsHere!\nshort1!A",
+    replace: "",
+  },
+  {
+    id: "duplicate-words",
+    name: "Repeated word",
+    note: "Catches \"the the\" typos with a backreference. Try the replace box with $1 to fix them.",
+    pattern: "\\b(\\w+)\\s+\\1\\b",
+    flags: "gi",
+    sample: "I pushed the the fix and it it worked on the first try try.",
+    replace: "$1",
+  },
+  {
+    id: "trim-spaces",
+    name: "Collapse extra spaces",
+    note: "Two or more spaces/tabs in a row. Replace with a single space to tidy pasted text.",
+    pattern: "[ \\t]{2,}",
+    flags: "g",
+    sample: "This   line    has     gaps.\nThis one is fine.",
+    replace: " ",
+  },
+];
+
+if (typeof module !== "undefined" && module.exports) module.exports = { PATTERN_LIBRARY };
+if (typeof window !== "undefined") window.RegexPeekLibrary = { PATTERN_LIBRARY };
